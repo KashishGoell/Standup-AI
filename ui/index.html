@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Standup AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080808;
+  --surface: #0f0f0f;
+  --card: #111111;
+  --border: #1e1e1e;
+  --accent: #c8f135;
+  --text: #f5f5f0;
+  --muted: #555;
+  --muted2: #888;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, border-color 0.2s;
+}
+.cursor-ring.hovering {
+  width: 56px; height: 56px;
+  border-color: var(--accent);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.35;
+}
+.blob-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; filter: blur(130px); opacity: 0.06; animation: blobMove 22s ease-in-out infinite; }
+.blob-1 { width: 700px; height: 700px; background: var(--accent); top: -250px; left: -150px; animation-delay: 0s; }
+.blob-2 { width: 500px; height: 500px; background: #3355ff; bottom: -150px; right: -100px; animation-delay: -8s; }
+.blob-3 { width: 400px; height: 400px; background: #ff3366; top: 40%; left: 40%; animation-delay: -16s; }
+@keyframes blobMove {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(70px,-50px) scale(1.1); }
+  66% { transform: translate(-50px,70px) scale(0.9); }
+}
+.page { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn 0.8s ease both;
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px; letter-spacing: 3px;
+  display: flex; align-items: center; gap: 10px;
+}
+.live-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted2); text-transform: uppercase; letter-spacing: 1px; }
+.status-badge {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: 100px;
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted2);
+  background: var(--surface);
+}
+.hero { padding: 80px 0 60px; animation: fadeUp 0.8s 0.1s ease both; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--accent); text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 28px;
+  border: 1px solid #c8f13530; padding: 6px 14px; border-radius: 100px;
+}
+.hero h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(80px, 11vw, 130px);
+  line-height: 0.9; letter-spacing: 3px; margin-bottom: 36px;
+}
+.hero h2 .accent { color: var(--accent); }
+.hero-sub { font-size: 16px; color: var(--muted2); max-width: 500px; line-height: 1.75; font-weight: 300; }
+.marquee-wrap {
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 16px 0; overflow: hidden; margin-bottom: 64px;
+  animation: fadeIn 0.8s 0.2s ease both;
+}
+.marquee-track { display: flex; animation: marquee 24s linear infinite; white-space: nowrap; }
+.marquee-item {
+  font-family: 'Bebas Neue', sans-serif; font-size: 13px;
+  letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
+  display: flex; align-items: center; gap: 40px; flex-shrink: 0; padding-right: 40px;
+}
+.marquee-item .sep { color: var(--accent); font-size: 16px; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+  margin-bottom: 24px; animation: fadeUp 0.8s 0.3s ease both;
+}
+.stat-block {
+  background: var(--card); padding: 40px 36px;
+  position: relative; transition: background 0.3s;
+}
+.stat-block:hover { background: #161616; }
+.stat-block::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent);
+  transform: scaleX(0); transition: transform 0.4s ease; transform-origin: left;
+}
+.stat-block:hover::after { transform: scaleX(1); }
+.stat-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 16px; }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 80px; line-height: 1; letter-spacing: 2px; transition: color 0.3s; }
+.stat-block:hover .stat-num { color: var(--accent); }
+.stat-desc { font-size: 13px; color: var(--muted2); margin-top: 8px; font-weight: 300; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; animation: fadeUp 0.8s 0.4s ease both; }
+.activity-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; transition: border-color 0.3s;
+}
+.activity-panel:hover { border-color: #2a2a2a; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; }
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--accent); background: #c8f13510; border: 1px solid #c8f13520;
+  padding: 4px 10px; border-radius: 100px;
+}
+.log-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); transition: padding-left 0.2s; }
+.log-item:last-child { border-bottom: none; }
+.log-item:hover { padding-left: 6px; }
+.log-arrow { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0; }
+.log-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s; }
+.log-item:hover .log-text { color: var(--text); }
+.empty-log { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); font-style: italic; text-align: center; padding: 24px 0; }
+.generate-section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden; margin-bottom: 64px;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+.gen-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 40px; border-bottom: 1px solid var(--border);
+}
+.gen-title { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 2px; }
+.gen-sub { font-size: 14px; color: var(--muted2); margin-top: 4px; font-weight: 300; }
+.btn-row { display: flex; gap: 12px; align-items: center; }
+.btn-primary {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--accent); color: #080808;
+  border: none; border-radius: 100px;
+  padding: 14px 28px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: none; transition: all 0.2s;
+}
+.btn-primary:hover { background: #d4ff44; transform: scale(1.03); }
+.btn-primary:disabled { background: #1e1e1e; color: var(--muted); cursor: not-allowed; transform: none; }
+.btn-secondary {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--muted2);
+  border: 1px solid var(--border); border-radius: 100px;
+  padding: 14px 22px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  cursor: none; transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: #333; color: var(--text); }
+.spinner { width: 16px; height: 16px; border: 2px solid #08080840; border-top-color: #080808; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+.btn-primary.loading .spinner { display: block; }
+.btn-primary.loading .btn-label { display: none; }
+.output-body { padding: 40px; min-height: 200px; position: relative; }
+.output-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); }
+.output-placeholder .icon { font-size: 36px; opacity: 0.25; }
+.output-placeholder p { font-size: 14px; font-weight: 300; }
+.output-text { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2; color: var(--text); white-space: pre-wrap; display: none; animation: fadeIn 0.5s ease; }
+.output-text.visible { display: block; }
+.gen-footer { display: none; align-items: center; justify-content: space-between; padding: 20px 40px; border-top: 1px solid var(--border); }
+.gen-footer.visible { display: flex; }
+.copy-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted2); border-radius: 100px; padding: 8px 18px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  cursor: none; transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.gen-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+.error-msg { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #ff4466; display: none; padding: 0 40px 20px; }
+footer {
+  border-top: 1px solid var(--border); padding: 32px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  animation: fadeIn 0.8s 0.6s ease both;
+}
+.footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; color: var(--muted); }
+.footer-right { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="blob-container">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="page">
+  <nav>
+    <div class="nav-logo">
+      <div class="live-dot"></div>
+      STANDUP AI
+    </div>
+    <div class="nav-right">
+      <div class="nav-date" id="navDate"></div>
+      <div class="status-badge">
+        <div class="live-dot"></div>
+        tracking active
+      </div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-tag">⚡ AI-Powered Dev Log</div>
+    <h2>YOUR DAY.<br><span class="accent">AUTOMATED.</span></h2>
+    <p class="hero-sub">Every command. Every file. Every commit. Captured silently — summarised instantly by AI.</p>
+  </div>
+</div>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Shell History <span class="sep">✦</span> Git Commits <span class="sep">✦</span> File Watcher <span class="sep">✦</span> AI Summary <span class="sep">✦</span> Zero Effort <span class="sep">✦</span> Real-time Logs <span class="sep">✦</span> Groq × LLaMA <span class="sep">✦</span></div>
+    <div class="marquee-item">Shell History <span class="sep">✦</span> Git Commits <span class="sep">✦</span> File Watcher <span class="sep">✦</span> AI Summary <span class="sep">✦</span> Zero Effort <span class="sep">✦</span> Real-time Logs <span class="sep">✦</span> Groq × LLaMA <span class="sep">✦</span></div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="stats-grid">
+    <div class="stat-block">
+      <div class="stat-eyebrow">Commands Run</div>
+      <div class="stat-num" id="shellCount">0</div>
+      <div class="stat-desc">PowerShell commands today</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-eyebrow">Files Edited</div>
+      <div class="stat-num" id="filesCount">0</div>
+      <div class="stat-desc">Unique files touched</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-eyebrow">Git Commits</div>
+      <div class="stat-num" id="gitCount">0</div>
+      <div class="stat-desc">Commits pushed today</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="activity-panel">
+      <div class="panel-header">
+        <div class="panel-title">Recent Commands</div>
+        <div class="panel-badge" id="cmdBadge">0 total</div>
+      </div>
+      <div id="commandsList"><div class="empty-log">Start daemon to track commands</div></div>
+    </div>
+    <div class="activity-panel">
+      <div class="panel-header">
+        <div class="panel-title">Files Changed</div>
+        <div class="panel-badge" id="filesBadge">0 files</div>
+      </div>
+      <div id="filesList"><div class="empty-log">Start daemon to track files</div></div>
+    </div>
+  </div>
+
+  <div class="generate-section">
+    <div class="gen-top">
+      <div>
+        <div class="gen-title">Generate Standup</div>
+        <div class="gen-sub">AI summary of everything you did today</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="loadStats()">↻ Refresh</button>
+        <button class="btn-primary" id="generateBtn" onclick="generateStandup()">
+          <div class="spinner"></div>
+          <span class="btn-label">⚡ Generate Now</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="output-body">
+      <div class="output-placeholder" id="placeholder">
+        <div class="icon">📋</div>
+        <p>Your standup report will appear here</p>
+      </div>
+      <div class="output-text" id="outputText"></div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="gen-footer" id="genFooter">
+      <button class="copy-btn" onclick="copyStandup()">📋 Copy to clipboard</button>
+      <div class="gen-time" id="genTime"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">STANDUP AI.</div>
+    <div class="footer-right">BUILT WITH GROQ × LLAMA 3.3</div>
+  </footer>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById("cursor");
+  const ring = document.getElementById("cursorRing");
+  let mx=0, my=0, rx=0, ry=0;
+
+  document.addEventListener("mousemove", e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + "px";
+    cursor.style.top = my + "px";
+  });
+
+  document.addEventListener("mouseover", e => {
+    if (e.target.matches("button, a, .log-item, .stat-block")) ring.classList.add("hovering");
+    else ring.classList.remove("hovering");
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + "px";
+    ring.style.top = ry + "px";
+    requestAnimationFrame(animRing);
+  })();
+
+  // Date
+  document.getElementById("navDate").textContent = new Date().toLocaleDateString("en-US", {
+    weekday: "long", month: "long", day: "numeric"
+  });
+
+  function animCount(el, target) {
+    const start = performance.now();
+    const duration = 1000;
+    (function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * ease);
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  async function loadStats() {
+    try {
+      const res = await fetch("/api/stats");
+      const data = await res.json();
+      if (!data.success) return;
+
+      animCount(document.getElementById("shellCount"), data.shell_count);
+      animCount(document.getElementById("filesCount"), data.files_count);
+      animCount(document.getElementById("gitCount"), data.git_count);
+      document.getElementById("cmdBadge").textContent = data.shell_count + " total";
+      document.getElementById("filesBadge").textContent = data.files_count + " files";
+
+      const cmdEl = document.getElementById("commandsList");
+      cmdEl.innerHTML = data.recent_commands.length
+        ? [...data.recent_commands].reverse().map(c =>
+            `<div class="log-item"><span class="log-arrow">→</span><span class="log-text" title="${c}">${c}</span></div>`
+          ).join("")
+        : '<div class="empty-log">No commands yet</div>';
+
+      const fileEl = document.getElementById("filesList");
+      fileEl.innerHTML = data.recent_files.length
+        ? data.recent_files.map(f => {
+            const name = f.split("\\").pop();
+            return `<div class="log-item"><span class="log-arrow">→</span><span class="log-text" title="${f}">${name}</span></div>`;
+          }).join("")
+        : '<div class="empty-log">No files tracked yet</div>';
+    } catch(e) { console.error(e); }
+  }
+
+  async function generateStandup() {
+    const btn = document.getElementById("generateBtn");
+    const outputText = document.getElementById("outputText");
+    const placeholder = document.getElementById("placeholder");
+    const footer = document.getElementById("genFooter");
+    const errorMsg = document.getElementById("errorMsg");
+
+    btn.classList.add("loading"); btn.disabled = true;
+    placeholder.style.display = "none";
+    outputText.classList.remove("visible");
+    footer.classList.remove("visible");
+    errorMsg.style.display = "none";
+
+    const t0 = Date.now();
+    try {
+      const res = await fetch("/api/standup");
+      const data = await res.json();
+      if (data.success) {
+        outputText.textContent = data.standup;
+        outputText.classList.add("visible");
+        footer.classList.add("visible");
+        document.getElementById("genTime").textContent = `Generated in ${((Date.now()-t0)/1000).toFixed(1)}s`;
+      } else {
+        errorMsg.textContent = "⚠ " + data.error;
+        errorMsg.style.display = "block";
+        placeholder.style.display = "flex";
+      }
+    } catch(e) {
+      errorMsg.textContent = "⚠ Cannot connect — is app.py running?";
+      errorMsg.style.display = "block";
+      placeholder.style.display = "flex";
+    }
+    btn.classList.remove("loading"); btn.disabled = false;
+  }
+
+  function copyStandup() {
+    navigator.clipboard.writeText(document.getElementById("outputText").textContent).then(() => {
+      const b = document.querySelector(".copy-btn");
+      b.textContent = "✓ Copied!";
+      setTimeout(() => b.textContent = "📋 Copy to clipboard", 2000);
+    });
+  }
+
+  loadStats();
+  setInterval(loadStats, 30000);
+</script>
+</body>
+</html>

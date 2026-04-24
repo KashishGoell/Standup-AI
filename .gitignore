@@ -1,0 +1,11 @@
+# Python
+venv/
+__pycache__/
+
+# Database
+*.db
+*.db-wal
+*.db-shm
+
+# Env
+.env
